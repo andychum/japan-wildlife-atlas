@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore official bear sightings, monthly estimates and wildlife management records in Fukui, Japan.">
+  <meta name="author" content="Andy Chum">
+  <meta property="og:title" content="Japan Wildlife Atlas · 福井県の野生動物">
+  <meta property="og:description" content="福井県のクマ目撃情報を地図とグラフで見る。小浜市の目撃報告を市町・季節・時間帯で絞り込めます。">
+  <meta name="theme-color" content="#132b24">
+  <title>Japan Wildlife Atlas · Fukui</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="fukui.js" defer></script>
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./" aria-label="Japan Wildlife Atlas home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24 12 10l5 8 4-12 7 18H4Z"/><path d="M9 24h14"/></svg>
+        <span>Japan Wildlife Atlas <small>by Andy Chum</small></span>
+      </a>
+      <a class="method-link" href="#sources">Data &amp; methods</a>
+    </div>
+  </header>
+  <main class="container">
+    <header class="hero">
+      <div>
+        <p class="eyebrow"><span class="status-dot"></span> <span id="region-label">Fukui Prefecture</span> <span id="region-ja" lang="ja">福井県</span></p>
+        <h1 id="region-title">Wildlife in Fukui</h1>
+        <p lang="ja" class="region-summary-ja" id="region-summary-ja">福井県のクマ目撃情報を、地図・月別・時間帯別のグラフで確認できます。</p>
+        <p id="region-intro">Explore bear sightings across Fukui, including Obama City, and official capture statistics for wild boar and sika deer.</p>
+      </div>
+      <div class="snapshot"><span>DATA SNAPSHOT</span><strong id="snapshot-date">Through 30 November 2026</strong><small id="snapshot-source">Fukui Bear Information</small></div>
+    </header>
+
+    <nav class="tabs" aria-label="View">
+      <button type="button" data-mode="history" aria-pressed="true">Historical reports</button>
+      <button type="button" data-mode="forecast" aria-pressed="false">Monthly estimates</button>
+    </nav>
+
+    <div class="layout">
+      <aside class="card filters" aria-labelledby="filters-title">
+        <div class="card-heading filter-heading"><h2 id="filters-title">Filters</h2><button class="quiet" id="reset" type="button">Reset</button></div>
+        <div class="field">
+          <label for="species">Species</label>
+          <select id="species">
+            <option value="bear">Asian black bear</option>
+            <option value="boar">Wild boar</option>
+            <option value="deer">Sika deer</option>
+          </select>
+          <small id="species-ja" lang="ja">ツキノワグマ</small>
+        </div>
+        <div class="field">
+          <label for="prefecture">Prefecture</label>
+          <select id="prefecture" aria-describedby="coverage"><option value="fukui">Fukui · 福井県</option><option value="akita">Akita · 秋田県</option></select>
+          <small id="coverage"></small>
+        </div>
+        <div class="field" id="municipality-field">
+          <label for="area">Municipality</label>
+          <select id="area"><option value="all">All of Fukui</option></select>
+          <button type="button" class="quiet area-shortcut" id="obama" hidden>Show Obama City</button>
+        </div>
+        <div id="history-filters">
+          <div class="field">
+            <label for="year">Calendar year</label>
+            <select id="year">
+              <option value="all">All years</option>
+              <option value="2026">2026 · through November</option>
+              <option value="2025">2025</option><option value="2024">2024</option>
+              <option value="2023">2023</option><option value="2022" id="year-start">2022</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="season">Season</label>
+            <select id="season">
+              <option value="all">All seasons</option>
+              <option value="spring">Spring · Mar–May</option>
+              <option value="summer">Summer · Jun–Aug</option>
+              <option value="autumn">Autumn · Sep–Nov</option>
+              <option value="winter">Winter · Dec–Feb</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="time">Reported time · JST</label>
+            <select id="time"><option value="all">All times</option></select>
+          </div>
+        </div>
+        <p id="capture-filters-note" class="filter-note" hidden>Capture statistics are reported by fiscal year or management unit.</p>
+        <p id="forecast-filters-note" class="filter-note" hidden>Estimates use all reported times. Change the species or municipality to explore another series.</p>
+      </aside>
+
+      <div class="workspace">
+        <section id="history" aria-label="Historical reports">
+          <div class="stats" aria-live="polite">
+            <div class="stat"><span>Sighting reports</span><strong id="report-count">—</strong><small>Matching your filters</small></div>
+            <div class="stat"><span>Peak report month</span><strong id="peak-month">—</strong><small id="peak-month-detail">Across selected years</small></div>
+            <div class="stat"><span>Reports with a usable time</span><strong id="timed-count">—</strong><small id="timed-detail">Unknown times counted separately</small></div>
+          </div>
+
+          <div class="visuals">
+            <section class="card map-card">
+              <div class="card-heading"><div><h2>Reports by municipality</h2><p>Choose a municipality on the map to filter the charts.</p></div></div>
+              <div class="map-frame">
+                <svg id="map" viewBox="0 0 420 380" role="group" aria-label="Interactive map of Fukui municipalities">
+                  <defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#d4e3df" stroke-width=".65"/></pattern></defs>
+                  <rect width="420" height="380" fill="url(#grid)" pointer-events="none"/>
+                  <text id="water-first" class="water-label" x="66" y="161" text-anchor="middle">SEA OF</text><text id="water-second" class="water-label" x="66" y="176" text-anchor="middle">JAPAN</text>
+                  <text class="compass" x="387" y="37" text-anchor="middle">N</text><path d="M387 42l-4 10 4-3 4 3Z" fill="#536760"/>
+                  <g id="map-areas"></g>
+                  <g class="map-labels" id="map-labels" aria-hidden="true"></g>
+                </svg>
+              </div>
+              <div class="map-footer"><span id="map-readout" aria-live="polite">All of Fukui</span><div class="key"><span>0</span><span class="ramp"></span><span id="map-max">—</span></div></div>
+              <p class="footnote">Colours show report counts on a nonlinear scale and reflect the other filters across all municipalities.</p>
+            </section>
+
+            <section class="card month-card">
+              <div class="card-heading"><div><h2>Reports by month</h2><p>Calendar-month totals across the years you selected.</p></div></div>
+              <div class="chart" id="month-chart"></div>
+              <p class="footnote" id="month-note"></p>
+            </section>
+          </div>
+
+          <section class="card hours-card">
+            <div class="card-heading"><div><h2>Reports by hour</h2><p>Reported local time in Japan. The hour chart excludes missing and exact 00:00 entries.</p></div></div>
+            <div id="hour-chart" class="chart hour-chart"></div>
+            <p class="footnote" id="hour-note"></p>
+          </section>
+
+          <section class="card records-card">
+            <div class="card-heading"><div><h2>Matching sighting reports</h2><p>Most recent first. Each row gives the reported municipality.</p></div></div>
+            <div id="records"></div>
+            <div class="pagination"><button type="button" id="previous">Previous</button><span id="page-label" aria-live="polite"></span><button type="button" id="next">Next</button></div>
+          </section>
+        </section>
+
+        <section id="captures" class="card capture-card" aria-labelledby="capture-heading" hidden>
+          <div class="card-heading"><div><h2 id="capture-heading"></h2><p id="capture-caption"></p></div></div>
+          <p class="capture-context">There is no verified Fukui sighting series for this species in the atlas. Capture counts reflect hunting and management activity.</p>
+          <p id="capture-total" class="capture-total" hidden></p>
+          <div id="capture-chart" class="chart capture-chart"></div>
+          <p class="footnote"><a id="capture-source"></a></p>
+        </section>
+        <section id="forecast" aria-label="Monthly estimates" hidden>
+          <div class="estimate-intro">
+            <p class="eyebrow">Experimental · Monthly report counts</p>
+            <h2 id="forecast-title">Estimated reports</h2>
+            <p id="forecast-intro-text">These estimates describe the volume of published sighting reports. For current reports and safety guidance, use <a id="active-alerts" href="https://tsukinowaguma.pref.fukui.lg.jp/">Fukui Bear Information</a>.</p>
+            <p id="official-forecast" hidden>For comparison, see <a href="https://www.pref.fukui.lg.jp/doc/shizen/tixyouzixyuu/tukinowaguma2_d/fil/R8yosoku.pdf">Fukui Prefecture’s separate autumn 2026 assessment</a>, which uses a survey of nut crops.</p>
+          </div>
+          <div id="forecast-cards" class="forecast-cards" aria-live="polite"></div>
+          <p id="forecast-summary" class="forecast-summary" hidden></p>
+          <section class="card validation" id="forecast-validation">
+            <div class="card-heading"><div><h2>How did the model perform?</h2><p>Average absolute error in reports per month. Lower values indicate closer estimates.</p></div></div>
+            <div id="validation"></div>
+            <p class="footnote">Each test used only months that preceded its forecast date. The same test months are used for both methods at each lead time. Tests use the current snapshot of historical records, which can include late reports and revisions.</p>
+          </section>
+          <section class="card forecast-method" id="forecast-explanation">
+            <div class="card-heading"><div><h2>How to read the estimates</h2></div></div>
+            <p>The estimate averages the same calendar month over up to three prior years, with at least two years available. The comparison model averages the three latest months available at each forecast date.</p>
+            <p>The range uses the 10th and 90th percentiles of signed past forecast errors for that species, area and lead time, widened to include the central estimate and clipped at zero. It is an exploratory range. Its future coverage has not been verified.</p>
+            <p id="model-window"></p>
+          </section>
+        </section>
+      </div>
+    </div>
+
+    <section class="card sources" id="sources" aria-labelledby="sources-title">
+      <div class="card-heading"><div><h2 id="sources-title">Data &amp; limitations</h2><p>How to interpret what you see in the atlas.</p></div></div>
+      <div class="source-grid">
+        <div><h3>What a report means</h3><p>Only records marked as sightings (目撃) are counted. Repeat reports can describe the same animal or incident. Reporting varies with observer activity, access, publicity and administrative practice. Zero means no matching reports were recorded in this dataset.</p></div>
+        <div><h3>Time and coverage</h3><p id="source-coverage"></p></div>
+        <div><h3>Forecast limits</h3><p>Estimates describe reporting patterns. Weather, food availability and changes in reporting are outside the model. Actual encounter risk and animal abundance are unknown, and the atlas supplies no live alerts or safety ratings.</p></div>
+      </div>
+      <div class="attribution">
+        <p id="akita-source" hidden>出典：秋田県「ツキノワグマ等情報マップシステム『クマダス』データ」を加工して作成。 <a href="https://ckan.pref.akita.lg.jp/dataset/050008_shizenhogoka_003">Akita Prefecture dataset</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.pref.akita.lg.jp/pages/archive/23295">Prefecture bear information</a></p>
+        <p id="fukui-source">出典：福井県「福井クマ情報」の公開検索結果を集計。 <a href="https://tsukinowaguma.pref.fukui.lg.jp/">Fukui Bear Information</a> · <a href="https://www.pref.fukui.lg.jp/doc/shizen/tixyouzixyuu/tukinowaguma2.html">Bear reporting and coverage</a> · <a href="https://www.pref.fukui.lg.jp/doc/021500/tokuteikeikaku/tokutei.html">Boar and deer management statistics</a></p>
+        <p>境界：国土交通省「国土数値情報（行政区域データ）」を加工して作成。 <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html">MLIT administrative boundaries</a> · <a href="https://geo.maderaojen.me/en/">GeoJSON conversion</a></p>
+      </div>
+    </section>
+    <footer><span>Japan Wildlife Atlas · Created by Andy Chum</span><span id="footer-region">Fukui · Sightings through November 2026</span></footer>
+  </main>
+  <noscript>This atlas requires JavaScript to filter public sighting reports and calculate estimates.</noscript>
+</body>
+</html>
