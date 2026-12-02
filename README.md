@@ -4,7 +4,7 @@
 
 **Created by Andy Chum.** Explore published wildlife reports for Fukui and Akita. Monthly estimates refer to report counts, and actual encounter risk is unknown.
 
-[Open the public atlas](https://andychum.github.io/japan-wildlife-atlas/)
+[日本語版](https://andychum.github.io/japan-wildlife-atlas/ja/) · [English version](https://andychum.github.io/japan-wildlife-atlas/)
 
 ## Sources
 

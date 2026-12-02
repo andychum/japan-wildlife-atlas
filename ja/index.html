@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="福井県のクマ目撃報告を市町村・季節・時間帯で検索。小浜市の記録、月間報告数の試算、イノシシとニホンジカの捕獲統計を掲載しています。">
+  <meta name="author" content="Andy Chum">
+  <meta property="og:title" content="福井県の野生動物｜Japan Wildlife Atlas">
+  <meta property="og:description" content="小浜市をはじめとする福井県のクマ目撃報告を、市町村・季節・時間帯で絞り込める地図です。">
+  <meta name="theme-color" content="#132b24">
+  <title>福井県の野生動物｜Japan Wildlife Atlas｜Andy Chum</title>
+  <link rel="canonical" href="https://andychum.github.io/japan-wildlife-atlas/ja/">
+  <link rel="alternate" hreflang="en" href="https://andychum.github.io/japan-wildlife-atlas/">
+  <link rel="alternate" hreflang="ja" href="https://andychum.github.io/japan-wildlife-atlas/ja/">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../data.js" defer></script>
+  <script src="../fukui.js" defer></script>
+  <script type="module" src="../app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./" aria-label="Japan Wildlife Atlas ホーム">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24 12 10l5 8 4-12 7 18H4Z"/><path d="M9 24h14"/></svg>
+        <span>Japan Wildlife Atlas <small>制作 Andy Chum</small></span>
+      </a>
+      <nav class="header-links" aria-label="サイト内リンク">
+        <a class="method-link" href="#sources">データと集計方法</a>
+        <a class="language-link" id="language-link" href="../" lang="en" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <header class="hero">
+      <div>
+        <p class="eyebrow"><span class="status-dot"></span> <span id="region-label">福井県</span></p>
+        <h1 id="region-title">福井県の野生動物</h1>
+        <p id="region-intro">福井県のクマの目撃報告を、地図やグラフで確認できます。小浜市の記録や、イノシシ・ニホンジカの捕獲統計も掲載しています。</p>
+      </div>
+      <div class="snapshot"><span>データ収録期間</span><strong id="snapshot-date">2026年11月30日まで</strong><small id="snapshot-source">福井クマ情報</small></div>
+    </header>
+
+    <nav class="tabs" aria-label="表示の切り替え">
+      <button type="button" data-mode="history" aria-pressed="true">過去の記録</button>
+      <button type="button" data-mode="forecast" aria-pressed="false">月別の試算</button>
+    </nav>
+
+    <div class="layout">
+      <aside class="card filters" aria-labelledby="filters-title">
+        <div class="card-heading filter-heading"><h2 id="filters-title">絞り込み</h2><button class="quiet" id="reset" type="button">リセット</button></div>
+        <div class="field">
+          <label for="species">動物の種類</label>
+          <select id="species">
+            <option value="bear">ツキノワグマ</option>
+            <option value="boar">イノシシ</option>
+            <option value="deer">ニホンジカ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="prefecture">都道府県</label>
+          <select id="prefecture" aria-describedby="coverage"><option value="fukui">福井県</option><option value="akita">秋田県</option></select>
+          <small id="coverage"></small>
+        </div>
+        <div class="field" id="municipality-field">
+          <label for="area">市町村</label>
+          <select id="area"><option value="all">福井県全域</option></select>
+          <button type="button" class="quiet area-shortcut" id="obama" hidden>小浜市を見る</button>
+        </div>
+        <div id="history-filters">
+          <div class="field">
+            <label for="year">年（暦年）</label>
+            <select id="year">
+              <option value="all">すべての年</option>
+              <option value="2026">2026年（11月まで）</option>
+              <option value="2025">2025年</option><option value="2024">2024年</option>
+              <option value="2023">2023年</option><option value="2022" id="year-start">2022年</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="season">季節</label>
+            <select id="season">
+              <option value="all">すべての季節</option>
+              <option value="spring">春（3〜5月）</option>
+              <option value="summer">夏（6〜8月）</option>
+              <option value="autumn">秋（9〜11月）</option>
+              <option value="winter">冬（12〜2月）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="time">目撃時刻（日本時間）</label>
+            <select id="time"><option value="all">すべての時間帯</option></select>
+          </div>
+        </div>
+        <p id="capture-filters-note" class="filter-note" hidden>捕獲統計は年度別または管理ユニット別に表示します。</p>
+        <p id="forecast-filters-note" class="filter-note" hidden>試算はすべての時間帯の報告を使います。種類や市町村を切り替えると、別の条件で確認できます。</p>
+      </aside>
+
+      <div class="workspace">
+        <section id="history" aria-label="過去の記録">
+          <div class="stats" aria-live="polite">
+            <div class="stat"><span>目撃報告件数</span><strong id="report-count">—</strong><small>絞り込み条件に該当</small></div>
+            <div class="stat"><span>報告が最も多い月</span><strong id="peak-month">—</strong><small id="peak-month-detail">選択した年の合計</small></div>
+            <div class="stat"><span>時刻が確認できる報告</span><strong id="timed-count">—</strong><small id="timed-detail">時刻不明は別に集計</small></div>
+          </div>
+
+          <div class="visuals">
+            <section class="card map-card">
+              <div class="card-heading"><div><h2>市町村別の目撃報告</h2><p>地図上の市町村を選ぶと、グラフを絞り込めます。</p></div></div>
+              <div class="map-frame">
+                <svg id="map" viewBox="0 0 420 380" role="group" aria-label="福井県の市町村別目撃報告マップ">
+                  <defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#d4e3df" stroke-width=".65"/></pattern></defs>
+                  <rect width="420" height="380" fill="url(#grid)" pointer-events="none"/>
+                  <text id="water-first" class="water-label" x="66" y="161" text-anchor="middle">日本海</text><text id="water-second" class="water-label" x="66" y="176" text-anchor="middle"></text>
+                  <text class="compass" x="387" y="37" text-anchor="middle">北</text><path d="M387 42l-4 10 4-3 4 3Z" fill="#536760"/>
+                  <g id="map-areas"></g>
+                  <g class="map-labels" id="map-labels" aria-hidden="true"></g>
+                </svg>
+              </div>
+              <div class="map-footer"><span id="map-readout" aria-live="polite">福井県全域</span><div class="key"><span>0</span><span class="ramp"></span><span id="map-max">—</span></div></div>
+              <p class="footnote">色が濃いほど報告が多く、色の濃さは件数に単純に比例しません。地図には、市町村以外の絞り込み条件を適用しています。</p>
+            </section>
+
+            <section class="card month-card">
+              <div class="card-heading"><div><h2>月別の目撃報告</h2><p>選択した年の報告を、1月から12月まで月ごとに合計しています。</p></div></div>
+              <div class="chart" id="month-chart"></div>
+              <p class="footnote" id="month-note"></p>
+            </section>
+          </div>
+
+          <section class="card hours-card">
+            <div class="card-heading"><div><h2>時間帯別の目撃報告</h2><p>日本時間で、目撃報告を1時間ごとに集計しています。時刻の記載がない報告と、ちょうど午前0時の報告はグラフの集計対象外です。</p></div></div>
+            <div id="hour-chart" class="chart hour-chart"></div>
+            <p class="footnote" id="hour-note"></p>
+          </section>
+
+          <section class="card records-card">
+            <div class="card-heading"><div><h2>条件に該当する目撃報告</h2><p>新しい記録から順に、目撃日・時刻・市町村を表示します。</p></div></div>
+            <div id="records"></div>
+            <div class="pagination"><button type="button" id="previous">前へ</button><span id="page-label" aria-live="polite"></span><button type="button" id="next">次へ</button></div>
+          </section>
+        </section>
+
+        <section id="captures" class="card capture-card" aria-labelledby="capture-heading" hidden>
+          <div class="card-heading"><div><h2 id="capture-heading"></h2><p id="capture-caption"></p></div></div>
+          <p class="capture-context">このアトラスでは、この種の福井県の目撃報告を確認できるデータがありません。捕獲数には、狩猟や鳥獣管理の取り組みが反映されます。</p>
+          <p id="capture-total" class="capture-total" hidden></p>
+          <div id="capture-chart" class="chart capture-chart"></div>
+          <p class="footnote"><a id="capture-source"></a></p>
+        </section>
+        <section id="forecast" aria-label="月別の試算" hidden>
+          <div class="estimate-intro">
+            <p class="eyebrow">試験的な予測｜月間の目撃報告数</p>
+            <h2 id="forecast-title">目撃報告数の試算</h2>
+            <p id="forecast-intro-text">公表される目撃報告の件数を試算しています。最新の出没情報や注意事項は、公式の<a id="active-alerts" href="https://tsukinowaguma.pref.fukui.lg.jp/">福井クマ情報</a>をご確認ください。</p>
+            <p id="official-forecast" hidden>福井県は、木の実のなり具合の調査をもとに<a href="https://www.pref.fukui.lg.jp/doc/shizen/tixyouzixyuu/tukinowaguma2_d/fil/R8yosoku.pdf">2026年秋のクマの出没予測</a>を別途公表しています。</p>
+          </div>
+          <div id="forecast-cards" class="forecast-cards" aria-live="polite"></div>
+          <p id="forecast-summary" class="forecast-summary" hidden></p>
+          <section class="card validation" id="forecast-validation">
+            <div class="card-heading"><div><h2>過去データでの検証結果</h2><p>月間報告数の平均絶対誤差（件）です。値が小さいほど、試算が実際の報告数に近いことを示します。</p></div></div>
+            <div id="validation"></div>
+            <p class="footnote">各検証では、予測を行う時点より前の月のデータを使いました。同じ予測期間では、両モデルを同じ対象月で比較しています。検証に使った過去データには、遅れて公表された報告や修正が含まれる場合があります。</p>
+          </section>
+          <section class="card forecast-method" id="forecast-explanation">
+            <div class="card-heading"><div><h2>試算の方法と読み方</h2></div></div>
+            <p>季節モデルでは、過去の同じ月の報告数を2〜3年分使い、その平均を求めます。比較に使う直近平均モデルでは、各予測時点で利用できる直近3か月の報告数を平均します。</p>
+            <p>参考範囲は、同じ動物・地域・予測期間について、過去の予測誤差（実際の報告数から試算値を引いた値）の10・90パーセンタイルをもとに計算します。中心となる試算値を含むようにし、下限は0件以上とします。将来の報告数がこの範囲に入る割合は、検証していません。</p>
+            <p id="model-window"></p>
+          </section>
+        </section>
+      </div>
+    </div>
+
+    <section class="card sources" id="sources" aria-labelledby="sources-title">
+      <div class="card-heading"><div><h2 id="sources-title">データの出典と注意点</h2><p>このアトラスの集計範囲と、数字の読み方を説明します。</p></div></div>
+      <div class="source-grid">
+        <div><h3>目撃報告の数え方</h3><p>目撃として登録された記録を数えています。同じ個体や同じ出来事が複数回報告されることがあります。人の活動や立ち入りやすさ、報道、自治体の運用によって報告件数は変わります。0件は、このデータ内に条件に合う報告がなかったことを示します。</p></div>
+        <div><h3>対象期間と時刻の扱い</h3><p id="source-coverage"></p></div>
+        <div><h3>試算の限界</h3><p>試算は過去の報告の傾向をもとにしています。天候、餌の量、通報のされ方の変化はモデルに含まれません。実際の遭遇リスクや生息数は分かりません。リアルタイムの警報や安全度の評価は提供していません。</p></div>
+      </div>
+      <div class="attribution">
+        <p id="akita-source" hidden>出典：秋田県「ツキノワグマ等情報マップシステム『クマダス』データ」を加工して作成。 <a href="https://ckan.pref.akita.lg.jp/dataset/050008_shizenhogoka_003">秋田県の公開データ</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.pref.akita.lg.jp/pages/archive/23295">秋田県のツキノワグマ情報</a></p>
+        <p id="fukui-source">出典：福井県「福井クマ情報」の公開検索結果を集計。 <a href="https://tsukinowaguma.pref.fukui.lg.jp/">福井クマ情報</a> · <a href="https://www.pref.fukui.lg.jp/doc/shizen/tixyouzixyuu/tukinowaguma2.html">福井県のクマ出没情報と集計範囲</a> · <a href="https://www.pref.fukui.lg.jp/doc/021500/tokuteikeikaku/tokutei.html">イノシシ・ニホンジカの鳥獣管理統計</a></p>
+        <p>境界：国土交通省「国土数値情報（行政区域データ）」を加工して作成。 <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html">国土交通省の行政区域データ</a> · <a href="https://geo.maderaojen.me/en/">GeoJSON変換データ</a></p>
+      </div>
+    </section>
+    <footer><span>Japan Wildlife Atlas｜制作 Andy Chum</span><span id="footer-region">福井県の目撃報告｜2026年11月まで</span></footer>
+  </main>
+  <noscript>目撃報告の絞り込みや試算を利用するには、JavaScriptを有効にしてください。</noscript>
+</body>
+</html>

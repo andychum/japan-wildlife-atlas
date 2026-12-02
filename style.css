@@ -161,3 +161,24 @@ footer { display: flex; justify-content: space-between; gap: 10px; padding: 16px
 @media (max-width: 470px) {
   footer { flex-direction: column; }
 }
+
+.header-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 16px;
+}
+.language-link {
+  padding: 3px 9px;
+  border: 1px solid #739886;
+  border-radius: 6px;
+  color: #f4f9f3;
+  font-size: .86rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.language-link:hover { background: #25473a; }
+:lang(ja) .hero h1 { font-size: clamp(1.9rem, 4.2vw, 3.45rem); letter-spacing: -.045em; line-height: 1.18; }
+:lang(ja) .map-labels text { font-size: 11.5px; }
